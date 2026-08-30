@@ -2600,27 +2600,18 @@ img {
 @media (min-width: 768px) {
   .essay-item { margin-left: 56px; }
 }
-.essay-item.is-open {
-  box-shadow: 6px 6px 0px 0px #1a1a1a;
-}
-
 .essay-head {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 16px 20px;
-  cursor: pointer;
+  padding: 8px 20px 8px;
   flex-wrap: wrap;
-}
-.essay-head:focus-visible {
-  outline: 3px solid #3b82f6;
-  outline-offset: 2px;
 }
 
 .essay-node {
   position: absolute;
   left: -26px;
-  top: 22px;
+  top: 18px;
   width: 16px;
   height: 16px;
   background: #facc15;
@@ -2631,14 +2622,14 @@ img {
 @media (min-width: 768px) {
   .essay-node { left: -34px; }
 }
-.essay-item.is-open .essay-node { background: #ef4444; }
-
 .essay-date {
+  display: block;
   font-size: 12px;
   font-weight: 900;
   color: rgba(26, 26, 26, 0.6);
   letter-spacing: 0.08em;
-  flex-shrink: 0;
+  text-transform: uppercase;
+  padding: 16px 20px 0;
 }
 
 .essay-title {
@@ -2649,29 +2640,6 @@ img {
 }
 @media (min-width: 768px) {
   .essay-title { font-size: 22px; }
-}
-
-.essay-summary {
-  flex: 1 1 100%;
-  color: rgba(26, 26, 26, 0.7);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.6;
-}
-
-.essay-toggle {
-  font-size: 18px;
-  font-weight: 900;
-  color: #1a1a1a;
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #1a1a1a;
-  border-radius: 50%;
-  background: #fffef0;
 }
 
 .essay-permalink {
@@ -2685,24 +2653,21 @@ img {
 .essay-permalink:hover { color: #ef4444; }
 
 .essay-body {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.25s ease;
-}
-.essay-item.is-open .essay-body {
-  grid-template-rows: 1fr;
+  display: block;
 }
 .essay-body-inner {
-  overflow: hidden;
-  min-height: 0;
-}
-.essay-item.is-open .essay-body-inner {
   padding: 0 20px 20px;
 }
 .essay-content.post-content {
+  margin-top: 0;
   font-size: 15px;
   border-top: 2px dashed rgba(26, 26, 26, 0.2);
-  padding-top: 16px;
+  padding-top: 10px;
+}
+.post-page .essay-content.post-content {
+  margin-top: 40px;
+  border-top: none;
+  padding-top: 0;
 }
 .essay-content.post-content p { margin: 0 0 12px; }
 .essay-content.post-content p:last-child { margin-bottom: 0; }

@@ -30,23 +30,14 @@
           <%
             var d = e.date ? date(e.date, 'YYYY-MM-DD') : '';
             var etags = Array.isArray(e.tags) ? e.tags : [];
-            var summary = '';
-            if (e.excerpt) {
-              summary = strip_html(e.excerpt);
-            } else if (e.content) {
-              summary = strip_html(e.content).substring(0, 80);
-            }
-            var over = summary.length >= 80;
             var slugId = 'essay-' + (e.path || String(i)).replace(/[^a-z0-9]/gi, '-');
           %>
           <article class="essay-item" id="<%= slugId %>">
-            <div class="essay-head" role="button" tabindex="0" aria-expanded="false">
+            <div class="essay-date"><%= d %></div>
+            <div class="essay-head">
               <span class="essay-node" aria-hidden="true"></span>
-              <span class="essay-date"><%= d %></span>
               <h3 class="essay-title"><%= e.title %></h3>
-              <% if (summary) { %><span class="essay-summary"><%= summary %><% if (over) { %>…<% } %></span><% } %>
-              <span class="essay-toggle" aria-hidden="true">+</span>
-              <a class="essay-permalink" href="<%- url_for(e.path) %>" title="永久链接" onclick="event.stopPropagation();">
+              <a class="essay-permalink" href="<%- url_for(e.path) %>" title="永久链接">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>
               </a>
             </div>
@@ -68,26 +59,5 @@
     <% } %>
   </div>
 </main>
-
-<script>
-(function () {
-  var items = document.querySelectorAll('.essay-item');
-  if (!items.length) return;
-  items.forEach(function (item) {
-    var head = item.querySelector('.essay-head');
-    if (!head) return;
-    function toggle() {
-      var open = item.classList.toggle('is-open');
-      head.setAttribute('aria-expanded', open ? 'true' : 'false');
-      var t = head.querySelector('.essay-toggle');
-      if (t) t.textContent = open ? '\u2212' : '+';
-    }
-    head.addEventListener('click', toggle);
-    head.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
-    });
-  });
-})();
-</script>
 
 <%- partial('_partial/article-scripts.ejs') %>
