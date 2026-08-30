@@ -38,14 +38,20 @@
           </div>
         </div>
         <div class="tc-format-row">
-          <label class="fav-style-label" for="tc-format">输入格式</label>
-          <select id="tc-format" class="tc-select">
+          <label class="fav-style-label">输入格式</label>
+          <div class="fav-seg" data-target="tc-format">
+            <button type="button" class="fav-seg-btn is-active" data-val="auto">自动识别</button>
+            <button type="button" class="fav-seg-btn" data-val="csv">CSV</button>
+            <button type="button" class="fav-seg-btn" data-val="md">Markdown</button>
+            <button type="button" class="fav-seg-btn" data-val="xlsx">XLSX</button>
+          </div>
+          <span class="fav-hint" id="tc-detect"></span>
+          <select id="tc-format" class="sr-only">
             <option value="auto" selected>自动识别</option>
             <option value="csv">CSV</option>
             <option value="md">Markdown</option>
             <option value="xlsx">XLSX</option>
           </select>
-          <span class="fav-hint" id="tc-detect"></span>
         </div>
       </div>
     </div>

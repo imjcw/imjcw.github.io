@@ -328,6 +328,27 @@
     parseFromCurrent();
   });
 
+  // segmented control -> drives hidden native select
+  function initSeg(segEl) {
+    var inputEl = document.getElementById(segEl.getAttribute('data-target'));
+    function activate(btn) {
+      segEl.querySelectorAll('.fav-seg-btn').forEach(function (b) { b.classList.remove('is-active'); });
+      if (btn) btn.classList.add('is-active');
+    }
+    segEl.querySelectorAll('.fav-seg-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activate(btn);
+        inputEl.value = btn.getAttribute('data-val');
+        inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+        inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    });
+    var init = null;
+    segEl.querySelectorAll('.fav-seg-btn').forEach(function (b) { if (b.getAttribute('data-val') === inputEl.value) init = b; });
+    activate(init);
+  }
+  document.querySelectorAll('.fav-seg').forEach(initSeg);
+
   // 标签页切换
   var tabButtons = document.querySelectorAll('#tc-tabs .fav-tab');
   tabButtons.forEach(function (btn) {
