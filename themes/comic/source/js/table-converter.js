@@ -48,7 +48,7 @@
       html.push('<tr>');
       var tag = ri === 0 ? 'th' : 'td';
       row.forEach(function (cell) {
-        html.push('<' + tag + '>' + escapeHtml(cell) + '</' + tag + '>');
+        html.push('<' + tag + '>' + renderInline(escapeHtml(cell)) + '</' + tag + '>');
       });
       html.push('</tr>');
     });
@@ -61,6 +61,14 @@
     return String(s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
+  }
+
+  // 行内 Markdown：在已转义的文本上渲染 **粗体**、*斜体*、`代码`
+  function renderInline(s) {
+    return s
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g, '<em>$1</em>')
+      .replace(/`(.+?)`/g, '<code>$1</code>');
   }
 
   function downloadBlob(blob, name) {
