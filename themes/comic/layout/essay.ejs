@@ -1,0 +1,26 @@
+<main class="post-page">
+  <h1 class="post-title"><%= page.title %></h1>
+  <div class="post-meta">
+    <% if (page.date) { %>
+      <span><%- date(page.date, config.date_format) %></span>
+    <% } %>
+  </div>
+  <%
+    var etags = Array.isArray(page.tags) ? page.tags : [];
+  %>
+  <% if (etags.length) { %>
+    <div class="post-tags">
+      <% etags.forEach(function (t) { %>
+        <span class="tag-pill">#<%= t %></span>
+      <% }); %>
+    </div>
+  <% } %>
+
+  <article class="post-content essay-content">
+    <%- page.content %>
+  </article>
+
+  <p class="essay-back"><a href="<%- url_for('/essays/') %>" class="btn btn-cream">← 返回随笔</a></p>
+</main>
+
+<%- partial('_partial/article-scripts.ejs') %>
