@@ -34,12 +34,12 @@
             if (e.excerpt) {
               summary = strip_html(e.excerpt);
             } else if (e.content) {
-              summary = strip_html(e.content).substr(0, 80);
+              summary = strip_html(e.content).substring(0, 80);
             }
             var over = summary.length >= 80;
             var slugId = 'essay-' + (e.path || String(i)).replace(/[^a-z0-9]/gi, '-');
           %>
-          <article class="essay-item<%= i === 0 ? ' is-first' : '' %>" id="<%= slugId %>">
+          <article class="essay-item" id="<%= slugId %>">
             <div class="essay-head" role="button" tabindex="0" aria-expanded="false">
               <span class="essay-node" aria-hidden="true"></span>
               <span class="essay-date"><%= d %></span>
@@ -89,3 +89,5 @@
   });
 })();
 </script>
+
+<%- partial('_partial/article-scripts.ejs') %>

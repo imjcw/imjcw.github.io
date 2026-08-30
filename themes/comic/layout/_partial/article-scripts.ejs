@@ -1,68 +1,72 @@
   <script>
     (function () {
-      var article = document.querySelector('.post-content');
-      if (!article) return;
+      function enhanceArticle(article) {
+        if (!article) return;
 
-      // Add real copy button element
-      article.querySelectorAll('figure.highlight').forEach(function (fig) {
-        var btn = document.createElement('span');
-        btn.className = 'code-copy-btn';
-        btn.setAttribute('title', '复制代码');
-        fig.appendChild(btn);
-      });
+        // Add real copy button element
+        article.querySelectorAll('figure.highlight').forEach(function (fig) {
+          var btn = document.createElement('span');
+          btn.className = 'code-copy-btn';
+          btn.setAttribute('title', '复制代码');
+          fig.appendChild(btn);
+        });
 
-      article.addEventListener('click', function (e) {
-        var btn = e.target.closest ? e.target.closest('.code-copy-btn') : null;
-        if (btn) {
-          var fig = btn.parentElement;
-          var pre = fig.querySelector('pre');
-          if (pre) {
-            navigator.clipboard.writeText(pre.innerText || pre.textContent).then(function () {
-              var old = fig.querySelector('.code-copy-bubble');
-              if (old) old.remove();
-              var bubble = document.createElement('span');
-              bubble.className = 'code-copy-bubble';
-              bubble.textContent = '已复制';
-              fig.appendChild(bubble);
-              requestAnimationFrame(function () { bubble.classList.add('show'); });
-              setTimeout(function () {
-                bubble.classList.remove('show');
-                setTimeout(function () { bubble.remove(); }, 200);
-              }, 1200);
-            }).catch(function () {});
+        article.addEventListener('click', function (e) {
+          var btn = e.target.closest ? e.target.closest('.code-copy-btn') : null;
+          if (btn) {
+            var fig = btn.parentElement;
+            var pre = fig.querySelector('pre');
+            if (pre) {
+              navigator.clipboard.writeText(pre.innerText || pre.textContent).then(function () {
+                var old = fig.querySelector('.code-copy-bubble');
+                if (old) old.remove();
+                var bubble = document.createElement('span');
+                bubble.className = 'code-copy-bubble';
+                bubble.textContent = '已复制';
+                fig.appendChild(bubble);
+                requestAnimationFrame(function () { bubble.classList.add('show'); });
+                setTimeout(function () {
+                  bubble.classList.remove('show');
+                  setTimeout(function () { bubble.remove(); }, 200);
+                }, 1200);
+              }).catch(function () {});
+            }
+            return;
           }
-          return;
-        }
 
-        // Image lightbox
-        var img = e.target.closest ? e.target.closest('img') : null;
-        if (img && img.classList.contains('post-img-clickable')) {
-          e.preventDefault();
-          imgPreview.open(img);
-        }
-      });
+          // Image lightbox
+          var img = e.target.closest ? e.target.closest('img') : null;
+          if (img && img.classList.contains('post-img-clickable')) {
+            e.preventDefault();
+            imgPreview.open(img);
+          }
+        });
 
-      // Make images clickable + add caption from alt + loading animation
-      article.querySelectorAll('img').forEach(function (img) {
-        img.classList.add('post-img-clickable');
-        img.style.cursor = 'pointer';
-        if (img.complete) {
-          img.classList.add('img-loaded');
-        } else {
-          img.addEventListener('load', function () {
+        // Make images clickable + add caption from alt + loading animation
+        article.querySelectorAll('img').forEach(function (img) {
+          img.classList.add('post-img-clickable');
+          img.style.cursor = 'pointer';
+          if (img.complete) {
             img.classList.add('img-loaded');
-          });
-          img.addEventListener('error', function () {
-            img.classList.add('img-loaded');
-          });
-        }
-        if (img.alt) {
-          var cap = document.createElement('div');
-          cap.className = 'post-img-caption';
-          cap.textContent = img.alt;
-          img.parentNode.insertBefore(cap, img.nextSibling);
-        }
-      });
+          } else {
+            img.addEventListener('load', function () {
+              img.classList.add('img-loaded');
+            });
+            img.addEventListener('error', function () {
+              img.classList.add('img-loaded');
+            });
+          }
+          if (img.alt) {
+            var cap = document.createElement('div');
+            cap.className = 'post-img-caption';
+            cap.textContent = img.alt;
+            img.parentNode.insertBefore(cap, img.nextSibling);
+          }
+        });
+      }
+
+      // Enhance every article body (supports multiple on one page, e.g. the essays list)
+      document.querySelectorAll('.post-content').forEach(enhanceArticle);
     })();
   </script>
 
