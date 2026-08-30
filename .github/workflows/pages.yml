@@ -26,6 +26,15 @@ jobs:
             ${{ runner.OS }}-npm-cache
       - name: Install Dependencies
         run: npm install
+      - name: Cache puppeteer browser
+        id: puppeteer-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.HOME }}/.cache/puppeteer
+          key: ${{ runner.OS }}-puppeteer-${{ hashFiles('package-lock.json') }}
+      - name: Install puppeteer browser
+        if: steps.puppeteer-cache.outputs.cache-hit != 'true'
+        run: npx puppeteer browsers install chrome
       - name: Install Chromium dependencies
         run: |
           sudo apt-get update
