@@ -5,8 +5,13 @@
     </a>
     <div class="nav-links">
       <% for (var key in theme.menu) { %>
-        <% var isActive = (page.path === theme.menu[key]) || (theme.menu[key] === '/' && (page.path === 'index.html' || page.path === '')) %>
-        <a href="<%- url_for(theme.menu[key]) %>" class="<%= isActive ? 'active' : '' %>"><%= key %></a>
+        <%
+          var mp = theme.menu[key];
+          var isActive = (page.path === mp)
+            || (mp === '/' && (page.path === 'index.html' || page.path === ''))
+            || (mp !== '/' && ('/' + page.path).indexOf(mp + '/') === 0);
+        %>
+        <a href="<%- url_for(mp) %>" class="<%= isActive ? 'active' : '' %>"><%= key %></a>
       <% } %>
     </div>
   </div>
