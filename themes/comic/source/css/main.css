@@ -2529,3 +2529,51 @@ img {
 }
 .fav-seg-btn:hover { background: #fff7c2; }
 .fav-seg-btn.is-active { background: #facc15; box-shadow: 2px 2px 0 #1a1a1a; }
+
+/* ---- table-converter ---- */
+.tc-format-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-top: 3px solid #1a1a1a;
+  background: #fffef0;
+}
+.tc-select {
+  padding: 5px 10px;
+  border: 3px solid #1a1a1a;
+  border-radius: 6px;
+  background: #fff;
+  color: #1a1a1a;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.tc-select:focus { outline: 2px solid #3b82f6; outline-offset: 1px; }
+.tc-table-wrap {
+  flex: 1;
+  overflow: auto;
+  max-height: 460px;
+}
+.tc-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.tc-table-wrap th,
+.tc-table-wrap td {
+  border: 2px solid #1a1a1a;
+  padding: 8px 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+.tc-table-wrap th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #facc15;
+  font-weight: 900;
+}
+.tc-table-wrap td { background: #fffef0; }
+.tc-table-wrap tr:nth-child(even) td { background: #fff7c2; }

@@ -1,0 +1,76 @@
+<script src="<%- url_for('/js/xlsx.full.min.js') %>"></script>
+
+<section class="page-header">
+  <div class="page-header-inner page-header-wide">
+    <span class="badge">TOOL</span>
+    <h1 class="page-header-title"><%= page.title %></h1>
+    <p class="page-header-desc"><%= page.description || '' %></p>
+  </div>
+</section>
+
+<main class="main">
+  <div class="tool-split fav-split">
+    <!-- 上方：输入源 -->
+    <div class="tool-editor">
+      <div class="tool-editor-head">
+        <span class="tool-editor-label">输入源</span>
+        <div class="tool-bar">
+          <button class="btn btn-cream btn-sm" id="tool-clear" type="button" title="清空">清空</button>
+          <button class="btn btn-yellow btn-sm" id="tool-example" type="button" title="加载示例">示例</button>
+        </div>
+      </div>
+      <div class="fav-input">
+        <div class="fav-tabs" id="tc-tabs">
+          <button class="fav-tab is-active" data-tab="paste" type="button">粘贴文本</button>
+          <button class="fav-tab" data-tab="file" type="button">上传文件</button>
+        </div>
+        <div class="fav-panel is-active" data-panel="paste">
+          <textarea
+            id="tool-input"
+            class="tool-editor-area"
+            spellcheck="false"
+            placeholder="在此粘贴 CSV 或 Markdown 表格..."><%- page.defaultCode || '' %></textarea>
+        </div>
+        <div class="fav-panel" data-panel="file">
+          <div class="fav-field fav-field-block">
+            <label for="tool-file">选择文件（.csv / .md / .xlsx）</label>
+            <input type="file" id="tool-file" accept=".csv,.md,.markdown,.xlsx">
+          </div>
+        </div>
+        <div class="tc-format-row">
+          <label class="fav-style-label" for="tc-format">输入格式</label>
+          <select id="tc-format" class="tc-select">
+            <option value="auto" selected>自动识别</option>
+            <option value="csv">CSV</option>
+            <option value="md">Markdown</option>
+            <option value="xlsx">XLSX</option>
+          </select>
+          <span class="fav-hint" id="tc-detect"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 下方：预览与导出 -->
+    <div class="tool-preview">
+      <div class="tool-editor-head">
+        <span class="tool-editor-label">预览 / 导出</span>
+      </div>
+      <div class="tool-preview-box" id="tool-output">
+        <div class="tool-error" id="tool-error" style="display:none;"></div>
+        <div class="tool-placeholder" id="tool-placeholder">输入或上传数据后自动预览 &rarr;</div>
+        <div class="tc-table-wrap" id="tc-table-wrap" style="display:none;"></div>
+      </div>
+      <div class="fav-outputs">
+        <div class="fav-bar">
+          <span class="tool-editor-label">导出为</span>
+          <span class="fav-bar-sep"></span>
+          <button class="btn btn-blue btn-sm" id="tool-export-csv" type="button" title="下载 CSV">CSV</button>
+          <button class="btn btn-yellow btn-sm" id="tool-export-md" type="button" title="下载 Markdown">Markdown</button>
+          <button class="btn btn-cream btn-sm" id="tool-export-xlsx" type="button" title="下载 XLSX">XLSX</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="<%- url_for('/js/table-converter.js') %>"></script>

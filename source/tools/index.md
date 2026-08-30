@@ -20,4 +20,13 @@ tools:
       - ico
       - svg
     link: /tools/favicon-generator/
+  - name: '表格格式转换'
+    icon: '<svg viewBox="0 0 28 28" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="21" height="21" rx="3"/><line x1="11" y1="3.5" x2="11" y2="24.5"/><line x1="17" y1="3.5" x2="17" y2="24.5"/><line x1="3.5" y1="11" x2="24.5" y2="11"/><line x1="3.5" y1="17" x2="24.5" y2="17"/></svg>'
+    desc: 'CSV、Markdown 表格、XLSX 三种格式任意两两互转，粘贴或上传后实时预览，纯前端可离线使用。'
+    tags:
+      - csv
+      - markdown
+      - xlsx
+      - 表格
+    link: /tools/table-converter/
 ---
