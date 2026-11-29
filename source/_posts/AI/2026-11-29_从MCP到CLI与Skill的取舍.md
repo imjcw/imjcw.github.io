@@ -12,7 +12,7 @@ categories:
 mermaid: true
 ---
 
-去年给 agent 接了一堆 MCP server：文件系统、Git、数据库、笔记。用下来发现几个反复出现的问题：上下文被工具定义占满、server 挂了不好排查、换个客户端要重新配置一遍。今年我把大部分换成了「可执行脚本 + SKILL.md」的形式（下称 **CLI + Skill**），只留少数场景给 MCP。这篇把原因说清楚，每个动因配一个例子。
+去年给 agent 接了一堆 MCP server：Jira、Confluence、SLS 日志、MySQL、Kafka、邮件。用下来发现几个反复出现的问题：上下文被工具定义占满、server 挂了不好排查、换个客户端要重新配置一遍。今年我把大部分换成了「可执行脚本 + SKILL.md」的形式（下称 **CLI + Skill**），只留少数场景给 MCP。这篇把原因说清楚，每个动因配一个例子。
 
 ## 一、两种方案一句话
 
@@ -71,20 +71,18 @@ description: 用户说「记笔记」「记录一下」或要求保存信息时�
 
 几十个 token，任务真的涉及了，模型才去读 SKILL.md 正文。
 
-**例子（中间结果）**：把会议记录里的待办写进 Jira，MCP 的路径是：
+**例子（中间结果）**：把本周的 Jira issue 整理成日报，MCP 的路径是：
 
 ```text
-read_file("会议记录.md")   ← 3 万 token 进上下文
-create_issue(整份待办)      ← 模型复述一遍，又过一次
+jira_search(JQL)             ← 整份 issue JSON（几十 KB）进上下文
+模型逐条读出 → 复述成日报     ← 全量数据又过一次模型
 ```
 
-CLI 用管道，中间结果留在 shell 里，不进上下文：
+CLI 用管道，中间结果留在 shell 里，进上下文的只有裁剪后的三列：
 
 ```bash
-./meeting extract 会议记录.md --json \
-  | jq -r '.action_items[]' \
-  | ./jira issue create --stdin
-# 模型只看到最后输出的几行 issue 链接
+jirab search 'assignee = currentUser() AND updated >= -1d' --format json \
+  | jq -r '.issues[] | [.key, .fields.status.name, .fields.summary] | @tsv'
 ```
 
 ## 三、动因二：调用链路（一条命令 vs 一套协议栈）
@@ -200,7 +198,28 @@ MCP 的确认通常只能到 server / 工具级，调用过程对使用者不透
 
 还有一层：**经验能持续沉淀**。用一段时间发现新坑，直接写进 SKILL.md，下次就不再踩，skill 越用越顺手。工具描述很少这样迭代。
 
-## 七、公平起见：MCP 仍然合适的场景
+## 七、迁移成果：nico-buddy CLI 家族
+
+这套迁移落地下来，是把原有 MCP server 的能力逐个包成 CLI，定位是「面向人和 AI agent」，也就是博客[项目栏目](/projects/)里的这批工具：
+
+| 工具 | 命令 | 覆盖的能力 |
+| --- | --- | --- |
+| jira-buddy | `jirab` | Jira：JQL 搜索、issue、评论、工作日志、附件下载 |
+| confluence-buddy | `cfb` | Confluence 读取，并补上 MCP 没有的附件下载 |
+| sls-buddy | `slsb` | 阿里云 SLS 日志查询 |
+| db-buddy | `dbb` | MySQL 查询，内置 SQL 解析器只放行查询语句 |
+| kafka-buddy | `kafkab` | Kafka 巡检：topics、消费组、消息 |
+| email-buddy | `emailb` | IMAP 读信、SMTP 发信 |
+| qiyu-buddy | `qiyub` | 七鱼工单模板 |
+
+统一的设计约定，正好对应前面的动因：
+
+- 默认只读，写操作必须显式 `--yes`，支持 `--dry-run` 预览；
+- 输出限幅：字段限长、payload 限量，agent 不用为大结果买单（对应动因一）；
+- 失败也是机器可读的：稳定 JSON 信封（`ok` / `code` / `reason`）、语义化退出码，配置问题跑 `doctor` 自检（对应动因二）；
+- 权限做进工具本身：dbb 只放行查询语句，emailb 发信必须显式确认（对应动因四的可控性）。
+
+## 八、公平起见：MCP 仍然合适的场景
 
 1. **没有 shell 的环境**：桌面客户端、网页 agent，MCP 是唯一入口；
 2. **第三方托管服务**：接别人的 SaaS，OAuth 由客户端托管，自己包 CLI 反而要管凭证；
@@ -209,12 +228,13 @@ MCP 的确认通常只能到 server / 工具级，调用过程对使用者不透
 
 分界线一句话：**本地、自有、以文件为中心的工作流 → CLI + Skill；远程、第三方、要托管鉴权的标准化服务 → MCP。**
 
-## 八、迁移清单
+## 九、迁移清单
 
 1. 把 MCP 工具压平成 CLI：参数变成命令行参数，输出收敛为文本，复杂场景加 `--json`；
 2. SKILL.md 的 `description` 写清"**什么时候**该用我"（触发准确率的关键），正文给可直接复制的命令示例，踩过的坑（错误码、超时、`--dry-run`）也写进去；
 3. 脚本三个要求：幂等（重跑不产生副作用）、stderr 说人话、危险操作默认干跑；
-4. 先换"上下文大户"——工具定义多但使用频率不高的 server，收益最明显。
+4. 先换"上下文大户"——工具定义多但使用频率不高的 server，收益最明显；
+5. 平滑迁移：CLI 可以兼容旧配置，比如 `jirab` 会回退读取旧 MCP 配置里的 `mcp.servers.jira.env`，不用一口气改完。
 
 ## 最后
 
