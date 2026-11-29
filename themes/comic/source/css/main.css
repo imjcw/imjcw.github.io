@@ -2860,7 +2860,9 @@ img {
 }
 
 .project-readme {
-  max-width: 860px;
+  /* 与文章详情页内容区（1104px）等宽：
+     border-box 下 = 1104 + 32×2 内边距 + 4×2 边框 */
+  max-width: 1176px;
   margin: 0 auto;
   background: #fffef0;
   border: 4px solid #1a1a1a;
