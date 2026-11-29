@@ -1,0 +1,129 @@
+<section class="page-header">
+  <div class="page-header-inner page-header-wide">
+    <span class="badge">PROJECTS</span>
+    <h1 class="page-header-title"><%= page.title %></h1>
+    <p class="page-header-desc"><%= page.description || '我造的开源轮子' %></p>
+  </div>
+</section>
+
+<%
+var projects = (site.data && site.data.projects) || [];
+var groups = [];
+var groupIndex = {};
+var tagCounts = {};
+projects.forEach(function (p) {
+  var g = p.group || '';
+  if (!(g in groupIndex)) {
+    groupIndex[g] = groups.length;
+    groups.push({ name: g, items: [] });
+  }
+  groups[groupIndex[g]].items.push(p);
+  (p.tags || []).forEach(function (t) {
+    tagCounts[t] = (tagCounts[t] || 0) + 1;
+  });
+});
+var tags = Object.keys(tagCounts).sort(function (a, b) {
+  return tagCounts[b] - tagCounts[a] || (a < b ? -1 : 1);
+});
+%>
+
+<main class="main">
+  <div class="project-toolbar">
+    <div class="project-search">
+      <input type="search" id="project-search-input" placeholder="搜索项目名、命令或描述…" autocomplete="off" />
+    </div>
+    <div class="project-chips" id="project-chips">
+      <button type="button" class="project-chip is-active" data-tag="">全部 <span class="project-chip-count"><%= projects.length %></span></button>
+      <% tags.forEach(function (t) { %>
+        <button type="button" class="project-chip" data-tag="<%= t %>"><%= t %> <span class="project-chip-count"><%= tagCounts[t] %></span></button>
+      <% }); %>
+    </div>
+    <p class="project-count" id="project-count" role="status" aria-live="polite"></p>
+  </div>
+
+  <% groups.forEach(function (group) { %>
+    <section class="project-group" data-group="<%= group.name %>">
+      <% if (group.name && groups.length > 1) { %>
+        <h2 class="project-group-title"><%= group.name %></h2>
+      <% } %>
+      <div class="project-grid">
+        <% group.items.forEach(function (p) { %>
+          <a href="<%- url_for('/projects/' + p.name + '/') %>" class="project-card"
+             data-name="<%= p.name || '' %>"
+             data-cmd="<%= p.cmd || '' %>"
+             data-desc="<%= p.desc || '' %>"
+             data-tags="<%= (p.tags || []).join(' ') %>">
+            <h3 class="project-card-title">
+              <span><%= p.name %></span>
+              <% if (p.cmd) { %><code class="project-cmd"><%= p.cmd %></code><% } %>
+            </h3>
+            <p class="project-card-desc"><%= p.desc %></p>
+            <% if (p.tags && p.tags.length) { %>
+              <div class="project-card-tags">
+                <% p.tags.forEach(function (t) { %><span class="tool-tag"><%= t %></span><% }); %>
+              </div>
+            <% } %>
+            <span class="project-card-arrow" aria-hidden="true">&#8594;</span>
+          </a>
+        <% }); %>
+      </div>
+    </section>
+  <% }); %>
+
+  <div class="project-empty" id="project-empty" hidden>
+    <p>没有匹配的项目，换个关键词试试。</p>
+  </div>
+</main>
+
+<script>
+(function () {
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.project-card'));
+  var groups = Array.prototype.slice.call(document.querySelectorAll('.project-group'));
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.project-chip'));
+  var input = document.getElementById('project-search-input');
+  var countEl = document.getElementById('project-count');
+  var emptyEl = document.getElementById('project-empty');
+  if (!cards.length || !input || !countEl || !emptyEl) return;
+
+  var activeTag = '';
+  var query = '';
+
+  function matches(card) {
+    if (activeTag && (' ' + card.getAttribute('data-tags') + ' ').indexOf(' ' + activeTag + ' ') === -1) return false;
+    var q = query.toLowerCase();
+    if (!q) return true;
+    var text = (card.getAttribute('data-name') + ' ' + card.getAttribute('data-cmd') + ' ' + card.getAttribute('data-desc') + ' ' + card.getAttribute('data-tags')).toLowerCase();
+    return text.indexOf(q) !== -1;
+  }
+
+  function render() {
+    var shown = 0;
+    cards.forEach(function (card) {
+      var ok = matches(card);
+      card.hidden = !ok;
+      if (ok) shown++;
+    });
+    groups.forEach(function (group) {
+      group.hidden = group.querySelectorAll('.project-card:not([hidden])').length === 0;
+    });
+    countEl.textContent = '共 ' + shown + ' 个项目';
+    emptyEl.hidden = shown !== 0;
+  }
+
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      chips.forEach(function (c) { c.classList.remove('is-active'); });
+      chip.classList.add('is-active');
+      activeTag = chip.getAttribute('data-tag') || '';
+      render();
+    });
+  });
+
+  input.addEventListener('input', function () {
+    query = input.value.trim();
+    render();
+  });
+
+  render();
+})();
+</script>

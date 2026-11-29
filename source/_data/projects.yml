@@ -1,0 +1,61 @@
+# 项目展示数据（/projects/ 页面）
+# -------------------------------
+# 追加新项目时，在下面列表末尾加一条即可，页面和布局无需改动。
+#
+# 字段说明：
+#   name  必填  项目名（卡片标题）
+#   cmd   可选  CLI 命令名，会渲染成终端风芯片（如 slsb）
+#   desc  必填  一句话中文描述（超过两行会截断）
+#   tags  必填  标签数组，同时用于页面上的筛选 chips（标签内不要带空格）
+#   link  必填  项目链接（GitHub 仓库或站内子页均可）
+#   group 可选  分组标题；按首次出现顺序分节展示，只有一个组时不显示组标题
+#   order 可选  组内排序权重（数字越小越靠前，缺省按文件出现顺序）
+
+- name: email-buddy
+  cmd: emailb
+  desc: 邮箱命令行工具，IMAP 读邮件、SMTP 发邮件；发信必须显式 --yes，支持 --dry-run 预览。
+  tags: [TypeScript, CLI, 邮件]
+  link: https://github.com/nico-buddy/email-buddy
+  group: nico-buddy CLI 家族
+
+- name: confluence-buddy
+  cmd: cfb
+  desc: Confluence DC/Server 只读 CLI，覆盖 MCP 读工具并补上附件下载能力。
+  tags: [TypeScript, CLI, Confluence]
+  link: https://github.com/nico-buddy/confluence-buddy
+  group: nico-buddy CLI 家族
+
+- name: jira-buddy
+  cmd: jirab
+  desc: Jira Server/DC 只读 CLI，JQL 搜索、issue、评论、工作日志、附件下载一步到位。
+  tags: [TypeScript, CLI, Jira]
+  link: https://github.com/nico-buddy/jira-buddy
+  group: nico-buddy CLI 家族
+
+- name: db-buddy
+  cmd: dbb
+  desc: 只读 MySQL 命令行客户端，SQL 解析器把关，只放行查询语句。
+  tags: [TypeScript, CLI, MySQL]
+  link: https://github.com/nico-buddy/db-buddy
+  group: nico-buddy CLI 家族
+
+- name: sls-buddy
+  cmd: slsb
+  desc: 阿里云 SLS 只读查询 CLI，一条命令拿回稳定 JSON，输出限幅并带 JSONL 审计。
+  tags: [TypeScript, CLI, SLS]
+  link: https://github.com/nico-buddy/sls-buddy
+  group: nico-buddy CLI 家族
+
+- name: qiyu-buddy
+  cmd: qiyub
+  desc: 网易七鱼工单模板只读 CLI。
+  tags: [TypeScript, CLI, 七鱼]
+  link: https://github.com/nico-buddy/qiyu-buddy
+  group: nico-buddy CLI 家族
+
+- name: kafka-buddy
+  cmd: kafkab
+  desc: Kafka 集群只读检查 CLI，topics、消费组、消息巡检一条命令搞定；写操作需显式开启权限。
+  tags: [TypeScript, CLI, Kafka]
+  link: https://github.com/nico-buddy/kafka-buddy
+  group: nico-buddy CLI 家族
