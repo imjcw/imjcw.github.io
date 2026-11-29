@@ -12,4 +12,5 @@
   <meta name="author" content="<%= page.author || config.author %>">
   <meta name="keywords" content="<%= config.keywords || '' %>">
   <link rel="stylesheet" href="<%- url_for('/css/main.css') %>">
+  <link rel="alternate" type="application/atom+xml" title="<%= config.title %>" href="<%= url_for('atom.xml') %>">
 </head>

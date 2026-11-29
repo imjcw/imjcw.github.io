@@ -128,6 +128,13 @@ sitemap:
 baidusitemap:
   path: baidusitemap.xml
 
+# RSS
+feed:
+  type: atom
+  path: atom.xml
+  limit: 20
+  content: true
+
 # Deployment
 ## Docs: https://hexo.io/docs/one-command-deployment
 deploy:
