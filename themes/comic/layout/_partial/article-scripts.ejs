@@ -3,6 +3,15 @@
       function enhanceArticle(article) {
         if (!article) return;
 
+        // Wrap direct data tables in a scroll container: the table stays
+        // stretched to full width on desktop and scrolls on narrow screens
+        article.querySelectorAll(':scope > table').forEach(function (table) {
+          var wrap = document.createElement('div');
+          wrap.className = 'table-scroll';
+          table.parentNode.insertBefore(wrap, table);
+          wrap.appendChild(table);
+        });
+
         // Add real copy button element
         article.querySelectorAll('figure.highlight').forEach(function (fig) {
           var btn = document.createElement('span');

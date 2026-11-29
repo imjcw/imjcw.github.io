@@ -828,11 +828,16 @@ img {
 }
 
 /* 宽表格在窄屏横向滚动，避免撑破页面布局。
-   只作用于内容区直属数据表（README/文章），不影响代码高亮表格 */
-.post-content > table {
-  display: block;
+   滚动容器由 article-scripts 包裹；表格保持 display:table 拉伸满宽，
+   不能用 display:block——那会让内部表格收缩到内容宽度，右侧留出空盒子 */
+.post-content .table-scroll {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  margin: 12px 0;
+  padding: 0 4px 5px 0;
+}
+.post-content .table-scroll table {
+  margin: 0;
 }
 
 /* 长行内代码/URL 断行，防止溢出容器 */
