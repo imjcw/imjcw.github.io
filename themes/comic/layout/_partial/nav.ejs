@@ -13,6 +13,10 @@
         %>
         <a href="<%- url_for(mp) %>" class="<%= isActive ? 'active' : '' %>"><%= key %></a>
       <% } %>
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="切换深浅色模式" title="切换深浅色模式">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M19.1 4.9l-1.9 1.9M6.8 17.2l-1.9 1.9"/></svg>
+      </button>
     </div>
   </div>
 </nav>
