@@ -3005,3 +3005,66 @@ img {
   padding: 48px 0;
 }
 .essay-back { margin-top: 40px; }
+
+/* ========== TOC Rail（文章侧边目录导轨） ========== */
+.toc-rail {
+  position: fixed;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  z-index: 30;
+}
+.toc-rail-item {
+  display: block;
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+  background: #1a1a1a;
+  opacity: 0.22;
+  position: relative;
+  transition: width 0.2s, opacity 0.2s;
+}
+.toc-rail-item:hover { opacity: 0.55; }
+.toc-rail-item.is-active {
+  width: 30px;
+  opacity: 1;
+}
+.toc-rail-h3 { width: 12px; margin-left: 7px; }
+.toc-rail-h3.is-active { width: 22px; }
+/* 悬停显示标题气泡 */
+.toc-rail-item::after {
+  content: attr(data-title);
+  position: absolute;
+  left: 36px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #1a1a1a;
+  color: #facc15;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 rgba(26, 26, 26, 0.2);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+.toc-rail-item:hover::after { opacity: 1; visibility: visible; }
+/* 锚点跳转留出呼吸空间 */
+.post-content h2,
+.post-content h3 {
+  scroll-margin-top: 16px;
+}
+/* 窄屏没有留白空间，隐藏导轨 */
+@media (max-width: 1320px) {
+  .toc-rail { display: none; }
+}

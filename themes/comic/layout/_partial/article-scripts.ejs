@@ -76,6 +76,41 @@
 
       // Enhance every article body (supports multiple on one page, e.g. the essays list)
       document.querySelectorAll('.post-content').forEach(enhanceArticle);
+
+      // TOC rail: scroll spy + smooth scroll on click
+      var rail = document.querySelector('.toc-rail');
+      if (rail) {
+        var railItems = Array.prototype.slice.call(rail.querySelectorAll('.toc-rail-item'));
+        var railHeads = railItems.map(function (a) {
+          return document.getElementById(a.getAttribute('href').slice(1));
+        });
+        var railSetActive = function () {
+          var mark = window.innerHeight * 0.3;
+          var idx = 0;
+          for (var i = 0; i < railHeads.length; i++) {
+            if (railHeads[i] && railHeads[i].getBoundingClientRect().top <= mark) idx = i;
+          }
+          railItems.forEach(function (a, i) { a.classList.toggle('is-active', i === idx); });
+        };
+        var railTicking = false;
+        window.addEventListener('scroll', function () {
+          if (!railTicking) {
+            railTicking = true;
+            requestAnimationFrame(function () { railSetActive(); railTicking = false; });
+          }
+        }, { passive: true });
+        railSetActive();
+        railItems.forEach(function (a) {
+          a.addEventListener('click', function (e) {
+            var target = document.getElementById(a.getAttribute('href').slice(1));
+            if (target) {
+              e.preventDefault();
+              target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              history.replaceState(null, '', a.getAttribute('href'));
+            }
+          });
+        });
+      }
     })();
   </script>
 

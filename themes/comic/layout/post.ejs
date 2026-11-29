@@ -1,5 +1,15 @@
 <%
   var meta = theme.post_meta || {};
+  // 侧边目录导轨：从渲染后的正文里收集 h2/h3 标题（含 id 锚点）
+  var railHeadings = [];
+  var railRe = /<h([23])[^>]*?id="([^"]+)"[^>]*>([\s\S]*?)<\/h\1>/g, railM;
+  while ((railM = railRe.exec(page.content))) {
+    railHeadings.push({
+      level: Number(railM[1]),
+      id: railM[2],
+      text: railM[3].replace(/<[^>]+>/g, '').trim()
+    });
+  }
 %>
 <main class="post-page">
   <% if (page.categories.length > 0) { %>
@@ -83,6 +93,14 @@
         </a>
       <% } %>
     </div>
+  <% } %>
+
+  <% if (railHeadings.length > 1) { %>
+    <nav class="toc-rail" aria-label="文章目录">
+      <% railHeadings.forEach(function (h) { %>
+        <a class="toc-rail-item toc-rail-h<%= h.level %>" href="#<%= h.id %>" data-title="<%= h.text %>"></a>
+      <% }) %>
+    </nav>
   <% } %>
 
   <% if (page.content && (page.content.indexOf('<div class="mermaid-svg"') > -1)) { %>
