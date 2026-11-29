@@ -15,10 +15,14 @@ menu:
 # Hero section (homepage)
 hero:
   enable: true
-  title:
+  title: 记下踩过的坑，和看过的星空
   description: 小孩子的心思像星空，看的见却看不懂。
   quote:
   buttons:
+    - text: 看看项目
+      url: /projects
+    - text: 关于本站
+      url: /about
 
 # Homepage section title
 index:
