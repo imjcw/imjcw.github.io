@@ -11,6 +11,19 @@
   <meta name="description" content="<%= page.description || config.description %>">
   <meta name="author" content="<%= page.author || config.author %>">
   <meta name="keywords" content="<%= config.keywords || '' %>">
+  <meta property="og:site_name" content="<%= config.title %>">
+  <meta property="og:title" content="<%= page.title || config.title %>">
+  <meta property="og:description" content="<%= page.description || config.description %>">
+  <meta property="og:type" content="<%= is_post() ? 'article' : 'website' %>">
+  <%
+    var ogCard = page.ogCard || (typeof is_home === 'function' && is_home() ? 'default' : '');
+    if (ogCard) {
+  %>
+  <meta property="og:image" content="<%= config.url %><%= url_for('og/' + ogCard + '.png') %>">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <% } %>
   <link rel="stylesheet" href="<%- url_for('/css/main.css') %>">
   <link rel="alternate" type="application/atom+xml" title="<%= config.title %>" href="<%= url_for('atom.xml') %>">
 </head>
