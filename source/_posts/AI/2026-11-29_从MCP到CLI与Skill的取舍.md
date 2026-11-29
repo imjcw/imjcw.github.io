@@ -12,19 +12,9 @@ categories:
 mermaid: true
 ---
 
-## 引子
+去年给 agent 接了一堆 MCP server，很兴奋；用了一年，痛点集中在上下文、排障和维护上。今年我把大部分换成了「可执行脚本 + SKILL.md」（下称 **CLI + Skill**）。为什么？每个动因配一个例子说明。
 
-去年这个时候，我给 agent 接了一堆 MCP server：文件系统、Git、数据库、笔记、文档检索……装上的时候很兴奋，"给模型加工具"竟然这么标准、这么简单。
-
-用了一年，体验却常常不如预期：上下文动不动就被塞满，agent 开始忘事、选错工具；server 偶尔挂掉，排查要穿透协议层；每换一个客户端，配置都要重写一遍。
-
-于是今年我开始动手迁移：把绝大多数能力改成了「可执行脚本 + SKILL.md」的形式（下文简称 **CLI + Skill**），只留下少数场景给 MCP。这篇讲清楚为什么，以及哪些场景我仍然留给 MCP。
-
-## 一、先对齐概念
-
-**MCP** 是协议层方案：工具运行在独立的 server 进程里，以 JSON Schema 向客户端声明自己，模型通过"工具调用"协议使用它们。
-
-**CLI + Skill** 是文件层方案：把能力写成一个可执行脚本，再配一份 SKILL.md 说明文档（什么时候该用、怎么调、有哪些坑）。模型本来就会 shell，直接调用。
+## 一、两种方案一句话
 
 ```mermaid
 flowchart TB
@@ -32,99 +22,171 @@ flowchart TB
         M1["模型"] -- "工具调用协议" --> M2["MCP Client"]
         M2 -- "握手/初始化" --> M3["Server A (常驻进程)"]
         M2 --> M4["Server B (常驻进程)"]
-        M2 --> M5["Server C (常驻进程)"]
-        M3 --> M6["JSON Schema 全量注入上下文"]
-        M4 --> M6
-        M5 --> M6
+        M3 & M4 -- "JSON Schema 全量注入" --> M6["模型上下文"]
     end
     subgraph CLI["CLI + Skill：文件方案"]
         C1["模型"] -- "一条 shell 命令" --> C2["脚本 (随用随起)"]
-        C1 -- "按需阅读" --> C3["SKILL.md 说明书"]
+        C1 -- "触发才读" --> C3["SKILL.md 说明书"]
     end
 ```
 
-关键差异一句话：**MCP 把工具做成模型需要"现场学习"的协议接口，CLI + Skill 把工具做成模型早已学会的命令行 + 一份按需阅读的说明书。**
+**MCP** 把工具做成模型要"现场学习"的协议接口；**CLI + Skill** 把工具做成模型早已学会的命令行 + 一份按需阅读的说明书。
 
-## 二、为什么换：四个动因
+## 二、动因一：上下文账单
 
-### 1. 上下文账单：常驻 vs 按需
+**MCP 在会话开始时，把所有 server 的全部工具定义塞进上下文。** 一个工具长这样：
 
-这是最直接的动因。
+```json
+{
+  "name": "create_note",
+  "description": "在博客中创建一篇新笔记，会根据分类自动选择目录，生成 frontmatter……",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "title":    { "type": "string", "description": "笔记标题" },
+      "content":  { "type": "string", "description": "笔记正文，支持 Markdown" },
+      "category": { "type": "string", "description": "分类目录，如 AI、Docker、随笔" },
+      "tags":     { "type": "array", "items": { "type": "string" }, "description": "标签列表" },
+      "publish":  { "type": "boolean", "description": "是否立即提交并推送发布" }
+    },
+    "required": ["title", "content"]
+  }
+}
+```
 
-MCP 客户端在会话开始时，会把**所有已启用 server 的全部工具定义**（名称、描述、JSON Schema）一次性注入上下文。接两三个 server 时无感，接上十来个之后，账单就开始触目惊心：
+十来个 server、几十个工具，会话还没开始就烧掉几万 token。Anthropic 实测：工具定义最夸张时让 agent 开工前先"背" 15 万 token，改成按需加载后降到 2 千（省 98.7%）。
 
-- Anthropic 自己测过：工具数量一多，agent **在开始干活之前就要先处理几十万 token 的工具定义**；把工具改成按需加载的代码 API 后，一个场景从 15 万 token 降到 2 千，节省 98.7%。
-- 更隐蔽的是**中间结果也要过模型**：agent 从 A 工具读一份两小时的会议记录，再原样写给 B 工具，这份文件要在上下文里走两趟，白烧几万 token。
+Skill 平时常驻的只有一句 `description`：
 
-Skill 是另一种账法——**渐进式披露**：
+```yaml
+---
+name: note-taker
+description: 用户说「记笔记」「记录一下」或要求保存信息时使用，将笔记作为 Hexo 博文写入并自动提交推送。
+---
+```
 
-- 平时上下文里只有 SKILL.md frontmatter 里的一两句 `description`，几十个 token；
-- 任务真的涉及这个领域，模型才去读 SKILL.md 正文（几千 token）；
-- 更细的参考文档、示例数据，需要时再按文件读。
+几十个 token，任务真涉及了才读正文。
 
-CLI 的输出同样可控：大文件先 `grep`、`head`、`jq` 裁剪一遍再进上下文，模型只看它需要的部分。
+更隐蔽的是**中间结果也要过模型**。把会议记录里的待办写进 Jira：
 
-| | MCP（直接工具调用） | CLI + Skill |
-| --- | --- | --- |
-| 常驻上下文 | 所有工具的全量 Schema | 每个技能一句 description |
-| 使用时加载 | — | SKILL.md 正文（触发才读） |
-| 中间数据 | 原样过模型 | 留在 shell 里，裁剪后再看 |
-| 上下文增速 | 随 server 数量线性膨胀 | 随任务需要缓慢增长 |
+```text
+MCP:  read_file("会议记录.md")   ← 3 万 token 进上下文
+      create_issue(整份待办)      ← 复述一遍，又过一次模型
+```
 
-### 2. 调用链路：一条命令 vs 一套协议栈
+CLI 用管道，中间结果根本不进上下文：
 
-MCP 的一次调用要穿过好几层：常驻进程管理 → 握手初始化 → schema 校验 → 传输层（stdio / SSE / HTTP）。任何一环出问题，表现都是"工具突然不可用"，排查时要区分是协议兼容、进程死了还是工具本身错了。
+```bash
+./meeting extract 会议记录.md --json \
+  | jq -r '.action_items[]' \
+  | ./jira issue create --stdin
+# 模型只看到最后输出的几行 issue 链接
+```
 
-CLI 就是一条 shell 命令：报错看 stderr，和排障 `git`、`npm` 没有任何区别。进程生命周期 = 命令生命周期，跑完即退，没有孤儿 server，没有连接状态要维护。
+## 三、动因二：链路与排障
 
-**本质**：shell 是 agent 环境里最成熟、最透明的一条通道——模型看得见输入输出，人看得见日志报错，出问题大家用同一套方法排查。
+**MCP 的一次调用要穿过：常驻进程 → 握手初始化 → schema 校验 → 传输层。** 挂掉时你看到的是：
 
-### 3. 模型的主场作战
+```text
+MCP server "note" not connected
+```
 
-模型在预训练里见过天量的 shell 用法：管道、重定向、`--help`、报错后换参数重试、`&&` 串联……这些是**已经内化的知识**，不用教。
+是进程死了、握手失败、schema 不匹配，还是超时？排查要穿透协议层，每个客户端的配置格式还不一样：
 
-MCP 工具是"客场"：每个工具的语义、参数含义、返回结构，都要靠现场注入的描述文本现学。工具一多，选择就开始出错——名字撞车、描述含糊、参数相似，都会让模型误触或不敢用。这本质上是让模型带着一本几万字的工具说明书上场，而说明书的质量取决于每个 server 作者的文笔。
+```json
+{
+  "mcpServers": {
+    "note": {
+      "command": "node",
+      "args": ["./note-server/build/index.js"],
+      "env": { "BLOG_DIR": "/workspace/blog" }
+    }
+  }
+}
+```
 
-CLI + Skill 相当于把"怎么用"放回模型最熟的形态里：SKILL.md 里贴的用法示例，本身就是模型最擅长照着执行的 shell 命令；`--help` 更是模型自带的本能。
+CLI 挂了长这样：
 
-### 4. 开发与维护：一个脚本 + 一份 md
+```text
+$ ./blog note add --title "测试" --category AI
+Error: 分类目录 source/_posts/AI 不存在，可先执行 ls source/_posts/ 查看
+```
 
-写一个 MCP server，意味着：选 SDK、写类型定义、构建、发布、管版本兼容，然后每个客户端各自配置一遍——Claude Desktop、Claude Code、各家 IDE 的配置格式都不一样，分享一个工具要教对方改配置、重启客户端。
+报错直接指向原因，排障方法与 `git`、`npm` 完全相同。进程随命令起止，没有孤儿 server。
 
-CLI + Skill 是**两个文件**：脚本改完即生效，SKILL.md 就是普通 Markdown。整个技能目录拷给另一个人就能用，没有配置分发问题。
+## 四、动因三：模型的主场作战
 
-拿我自己举例：我给博客写了一个 `note-taker` skill，把"记一篇博文"的完整流程（按分类选目录、生成 frontmatter、git 提交并推送触发部署）写进 SKILL.md，配几个辅助脚本。如果走 MCP 路线，我得写一个 blog-server、维护它的生命周期、在客户端注册配置——而换作 Skill，我维护的就是两个再普通不过的文件。
+shell 是模型预训练里见过天量的东西——管道、重定向、`--help`、报错换参重试，全是内化的本能。所以 SKILL.md 正文里写的示例，模型照抄就会：
 
-还有一层**可控性**的差别：
+```bash
+# 列出所有分类
+ls source/_posts/
 
-- CLI 的权限是命令级的，allowlist 一条正则就能精确放行 `blog:publish --dry-run`，而拦下真正的推送；
-- 输出是明文，模型能看到什么、上下文里进了什么，一眼可查；
-- MCP 的权限通常只能到 server / 工具级确认，调用过程对使用者是个黑盒。
+# 干跑一遍确认没问题，再真正推送
+./blog note add --title "标题" --category AI --dry-run
+./blog note add --title "标题" --category AI --push
+```
 
-## 三、公平起见：MCP 仍然合适的场景
+而 MCP 工具是"客场"：`note_create` 这种私有语义要靠注入的描述现学，工具一多还会撞车——两个 server 都有 `list_files`、描述含糊，模型就开始选错。
 
-把话说满没有意义，有几类场景我仍然留给 MCP：
+## 五、动因四：开发与维护
 
-1. **没有 shell 的环境**：面向普通用户的桌面客户端、网页端 agent，根本没有终端，MCP 是唯一入口。
-2. **第三方托管服务**：接别人的 SaaS（如 Jira、Notion 这类），对方提供现成的 MCP server，鉴权（OAuth）由客户端托管，自己包 CLI 反而要管理凭证。
-3. **团队共享的服务**：一个团队维护一个标准 server，所有人各客户端接上即用，比每人装一套脚本省事。
-4. **需要长驻状态的场景**：订阅推送、保持会话的交互式服务。
+写一个最小的 MCP server，也要 SDK + 装饰器 + 常驻进程：
 
-一句话总结我的分界线：**本地、自有、以文件为中心的工作流 → CLI + Skill；远程、第三方、需要托管鉴权的标准化服务 → MCP。** 而日常开发里前者占绝大多数。
+```python
+from mcp.server.fastmcp import FastMCP
 
-## 四、迁移实践：我是怎么换的
+mcp = FastMCP("blog")
 
-1. **把工具包成 CLI**：把原来 MCP 工具的参数压平成命令行参数和环境变量；输出收敛为人类可读的文本，复杂场景加 `--json` 开关给管道用。
-2. **SKILL.md 写法要点**：
-   - frontmatter 的 `description` 写清楚"**什么时候**该用我"，这是触发准确率的关键；
-   - 正文给可直接复制的命令示例，别只写概念；
-   - 把踩过的坑写进去：错误码含义、超时怎么处理、哪些操作要 `--dry-run` 先试。
-3. **脚本三要求**：幂等（重跑不产生副作用）、报错信息人能看懂（stderr 里说人话）、危险操作默认干跑。
-4. **迁移顺序**：先换"上下文大户"——工具定义最多、但使用频率不高的 server，收益立竿见影；再逐步清理剩下的。
-5. **验收指标**很朴素：新开会话，看上下文里常驻的工具描述从几千 token 降到了几百 token。
+@mcp.tool()
+def create_note(title: str, content: str, category: str = "随笔") -> str:
+    """创建一篇博客笔记"""
+    ...
+
+if __name__ == "__main__":
+    mcp.run()
+```
+
+写完还要注册进每个客户端的 JSON、管版本兼容、保证进程活着。
+
+CLI + Skill 是两个文件，改完即生效：
+
+```text
+.agents/skills/note-taker/
+└── SKILL.md    # 触发条件、分类规则、frontmatter 模板、
+                # git 提交推送的完整命令，全写明
+```
+
+分享给别人 = 把目录拷走，零配置分发。
+
+权限也精确到命令级，一条正则就表达清楚：
+
+```yaml
+allow:
+  - Bash(git add source/_posts/*)
+  - Bash(git push origin master)
+deny:
+  - Bash(blog publish --force*)
+```
+
+而 MCP 的确认通常只能到 server / 工具级，调用过程对使用者是黑盒。
+
+## 六、公平起见：MCP 仍然合适的场景
+
+1. **没有 shell 的环境**：桌面客户端、网页 agent，MCP 是唯一入口；
+2. **第三方托管服务**：接别人的 SaaS，OAuth 由客户端托管，自己包 CLI 反而要管凭证；
+3. **团队共享的服务**：一个 server 全员接上，比每人装一套脚本省事；
+4. **需要长驻状态**：订阅推送、保持会话的交互式服务。
+
+分界线一句话：**本地、自有、以文件为中心的工作流 → CLI + Skill；远程、第三方、要托管鉴权的标准化服务 → MCP。**
+
+## 七、迁移清单
+
+1. 把 MCP 工具压平成 CLI：参数变成命令行参数，输出收敛为文本，复杂场景加 `--json`；
+2. SKILL.md 的 `description` 写清"**什么时候**该用我"（触发准确率的关键），正文给可直接复制的命令示例，坑（错误码、超时、`--dry-run`）也写进去；
+3. 脚本三要求：幂等、stderr 说人话、危险操作默认干跑；
+4. 先换"上下文大户"——工具定义多但使用频率不高的 server，收益立竿见影。
 
 ## 结语
 
-MCP 最大的贡献，是把"给模型加工具"变成了一件**标准化**的事，这个方向没有错。但标准协议不等于最优载体——对本地开发场景来说，CLI + Skill 把工具放回了模型最擅长的地方：一条命令、一份说明书、按需加载、透明可查。
-
-我的现状一句话总结：**留给 MCP 的只有少数远程服务，其余全部回到了 shell 里。**
+MCP 把"给模型加工具"标准化了，方向没错；但本地开发场景的最优载体仍是模型最熟悉的形态——一条命令、一份说明书。我现在的配置：**少数远程服务留给 MCP，其余全部回到 shell。**
