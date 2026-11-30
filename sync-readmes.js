@@ -75,6 +75,21 @@ function cachePath(name, lang) {
   return path.join(OUT_DIR, lang ? `${name}.${lang}.md` : `${name}.md`);
 }
 
+// 上游 README 模板偶发漏填占位符，正文里会留下 `undefined`：
+//   CLI `undefined` 随 plugin 包分发… / The `undefined` CLI ships…
+//   …附带 `undefined` skill… / The `undefined` skill is bundled…
+// 用项目的 cmd 和 buddy-kit 安装名补上，避免脏文案进站点。上游修好后这里自然空转。
+function fillPlaceholder(content, project) {
+  if (content.indexOf('`undefined`') === -1) return content;
+  const cmd = project.cmd || project.name;
+  const install = content.match(/buddy-kit install ([A-Za-z0-9._-]+)@/);
+  const skill = (install ? install[1] : project.name) + '-playbook';
+  return content
+    .replace(/CLI `undefined`/g, 'CLI `' + cmd + '`')
+    .replace(/`undefined` CLI/g, '`' + cmd + '` CLI')
+    .replace(/`undefined` skill/g, '`' + skill + '` skill');
+}
+
 function escapeRe(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -143,10 +158,14 @@ async function main() {
     const keep = new Set();
     for (const { file, lang } of readmes) {
       try {
-        const content = await fetchReadmeFile(repo, file, headers);
-        if (!content.trim()) {
+        const raw = await fetchReadmeFile(repo, file, headers);
+        if (!raw.trim()) {
           console.warn(`[skip] ${p.name}/${file}: 空文件`);
           continue;
+        }
+        const content = fillPlaceholder(raw, p);
+        if (content !== raw) {
+          console.log(`[fix]  ${p.name}/${file}: 补齐 undefined 占位符`);
         }
         const dest = cachePath(p.name, lang);
         removeCaseVariants(path.basename(dest));
@@ -165,7 +184,11 @@ async function main() {
   console.log(`\nDone. 共写入 ${saved} 个 README 缓存 -> ${path.relative(__dirname, OUT_DIR)}`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
+
+module.exports = { fillPlaceholder };

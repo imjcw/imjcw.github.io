@@ -74,3 +74,28 @@ Exit codes: `0` ok, `1` HTTP/network, `2` usage/config, `3` blocked by space all
 - Page URLs are accepted as numeric ids, `?pageId=ID`, `/spaces/SPACE/pages/ID/`, `/display/SPACE/Title`, and `/x/ID` tiny links.
 - List commands return at most 100 rows. When more results exist, a warning is printed; narrow the query to see the rest.
 - Downloads are capped by `download.maxBytes` (default 50 MB) and written to `download.dir` (default `./downloads` next to the config file).
+
+## Install as a Plugin (for AI agents)
+
+The `cfb` CLI ships inside the plugin's root `bin/` directory and is added to PATH automatically when the plugin is enabled — no `npm link` needed. The `confluence-query-playbook` skill is bundled too, so the agent knows which command to use for each scenario.
+
+Plugin packages are built by GitHub Actions (on `v*` tags or manual dispatch) in four formats:
+
+| Target | Manifest |
+|---|---|
+| WorkBuddy / CodeBuddy | `.codebuddy-plugin/plugin.json` |
+| Claude Code | `.claude-plugin/plugin.json` |
+| Cursor | `.cursor-plugin/plugin.json` |
+| Agent Plugins open standard | `plugin.json` at root |
+
+CI only uploads build artifacts (`buddy-plugin-packages`); it does not push to a marketplace repo. To keep your own scenarios across updates, install via buddy-kit:
+
+```bash
+npm install -g github:nico-buddy/buddy-kit
+buddy-kit catalog add gh https://github.com/nico-buddy --scan
+buddy-kit install confluence-query@gh
+buddy-kit scenario path confluence-query   # locate the writable scenarios directory
+```
+
+The skill's `scenarios/` directory belongs to you: add `xxx.md` files and register trigger conditions in `INDEX.md`. No need to edit `SKILL.md`, and installs/updates never overwrite it. Release packages only carry empty templates, so your local scenarios are never published.
+

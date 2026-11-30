@@ -18,6 +18,13 @@
   link: https://github.com/nico-buddy/email-buddy
   group: nico-buddy CLI 家族
 
+- name: buddy-kit
+  cmd: buddy-kit
+  desc: Buddy CLI 与 playbook 的包管理器，按目录划清产品文件与用户场景，升级不覆盖本地定制。
+  tags: [TypeScript, CLI, 工具链]
+  link: https://github.com/nico-buddy/buddy-kit
+  group: nico-buddy CLI 家族
+
 - name: confluence-buddy
   cmd: cfb
   desc: Confluence DC/Server 只读 CLI，覆盖 MCP 读工具并补上附件下载能力。
