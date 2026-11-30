@@ -3033,7 +3033,7 @@ img {
 /* ========== TOC Rail（文章侧边目录导轨） ========== */
 .toc-rail {
   position: fixed;
-  left: 18px;
+  right: 18px;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
@@ -3063,7 +3063,7 @@ img {
 .toc-rail-item::after {
   content: attr(data-title);
   position: absolute;
-  left: 36px;
+  right: 36px;
   top: 50%;
   transform: translateY(-50%);
   background: var(--ink);
