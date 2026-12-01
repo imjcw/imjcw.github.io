@@ -13,7 +13,7 @@ tags:
 Wsl/Service/CreateInstance/CreateVm/HCS/0x80070569
 ```
 
-以管理员身份打开命令提示符或 PowerShell，重启 `vmcompute` 服务：
+> **重要：请以管理员身份**打开命令提示符或 PowerShell，然后重启 `vmcompute` 服务：
 
 ```bat
 net stop vmcompute
