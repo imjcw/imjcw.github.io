@@ -7,10 +7,9 @@ menu:
   分类: /categories
   标签: /tags
   归档: /archives
-  随笔: /essays
+  隐笔: /essays
   工具: /tools
   项目: /projects
-  关于: /about
 
 # Hero section (homepage)
 hero:
@@ -21,8 +20,6 @@ hero:
   buttons:
     - text: 看看项目
       url: /projects
-    - text: 关于本站
-      url: /about
 
 # Homepage section title
 index:
